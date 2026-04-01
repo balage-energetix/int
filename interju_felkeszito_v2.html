@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interjú Felkészítő V5 – Horváth Balázs</title>
+    <meta name="description" content="Interjú felkészítő segédlet – cms electronics hungary Kft. pozícióhoz, 2026.04.02.">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:        #08090c;
+            --surface:   #10121a;
+            --surface2:  #161923;
+            --border:    #1e2230;
+            --border2:   #2a2f42;
+            --blue:      #38bdf8;
+            --blue-dim:  #0ea5e9;
+            --blue-glow: rgba(56,189,248,0.12);
+            --green:     #22d3a0;
+            --green-dim: rgba(34,211,160,0.12);
+            --amber:     #fbbf24;
+            --amber-dim: rgba(251,191,36,0.10);
+            --red:       #f87171;
+            --purple:    #a78bfa;
+            --text:      #e8eaf0;
+            --text-dim:  #8892a4;
+            --text-mute: #4a5169;
+            --radius:    10px;
+            --radius-sm: 6px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+            padding: 12px;
+            min-height: 100vh;
+        }
+
+        /* ── HEADER ── */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.9rem 1.4rem;
+            margin-bottom: 14px;
+            position: sticky;
+            top: 12px;
+            z-index: 200;
+            backdrop-filter: blur(12px);
+        }
+        .header-left h1 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.02em;
+        }
+        .header-left p {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-top: 3px;
+            padding-left: 2px;
+        }
+        .header-right { display: flex; align-items: center; gap: 12px; }
+
+        .btn-theme {
+            background: var(--border);
+            border: 1px solid var(--border2);
+            color: var(--blue);
+            padding: 7px 13px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: background 0.2s, color 0.2s;
+        }
+        .btn-theme:hover { background: var(--blue); color: #000; }
+
+        .countdown {
+            background: var(--blue-glow);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            padding: 6px 14px;
+            text-align: right;
+        }
+        .countdown-label { font-size: 0.65rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.06em; }
+        #timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--blue);
+        }
+
+        /* ── GRID ── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+        .full { grid-column: 1 / -1; }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.4rem;
+            transition: border-color 0.2s;
+        }
+        .card:hover { border-color: var(--border2); }
+
+        /* ── CARD VARIANTS ── */
+        .card-green  { border-top: 2px solid var(--green); }
+        .card-blue   { border-top: 2px solid var(--blue); }
+        .card-amber  { border-top: 2px solid var(--amber); }
+        .card-accent { border-left: 3px solid var(--blue-dim); background: linear-gradient(100deg, rgba(14,165,233,0.07) 0%, transparent 60%); }
+
+        /* ── SECTION TITLE ── */
+        h2 {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 1.1rem;
+        }
+        h2 i { font-size: 0.95rem; }
+
+        /* ── DUAL COLUMN ── */
+        .duo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+        .lang-col { border-left: 2px solid var(--border); padding-left: 14px; }
+
+        /* ── LABEL ── */
+        .lbl {
+            font-size: 0.63rem;
+            font-weight: 800;
+            color: var(--text-mute);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 8px;
+            margin-top: 12px;
+        }
+        .lbl:first-child { margin-top: 0; }
+
+        /* ── ITEM (quote-item replacement) ── */
+        .item {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 9px 12px;
+            margin-bottom: 7px;
+            font-size: 0.855rem;
+            color: var(--text);
+            transition: border-color 0.2s, background 0.2s;
+            line-height: 1.5;
+        }
+        .item:hover { border-color: var(--blue-dim); background: rgba(56,189,248,0.04); }
+        .item.hl-green  { border-left: 3px solid var(--green); }
+        .item.hl-blue   { border-left: 3px solid var(--blue); }
+        .item.hl-amber  { border-left: 3px solid var(--amber); }
+        .item.hl-purple { border-left: 3px solid var(--purple); }
+        .item.hl-red    { border-left: 3px solid var(--red); }
+        .item.info      { background: rgba(56,189,248,0.06); font-size: 0.82rem; color: var(--text-dim); }
+
+        /* ── HIGHLIGHT TEXT ── */
+        .hi   { color: var(--blue);   font-weight: 700; }
+        .hi-g { color: var(--green);  font-weight: 700; }
+        .hi-a { color: var(--amber);  font-weight: 700; }
+        .hi-p { color: var(--purple); font-weight: 700; }
+        .hi-r { color: var(--red);    font-weight: 700; }
+
+        /* ── TIME BOX ── */
+        .tbox {
+            font-family: 'JetBrains Mono', monospace;
+            background: #000;
+            color: var(--blue);
+            border: 1px solid var(--blue-dim);
+            border-radius: 4px;
+            padding: 2px 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        /* ── TRAVEL DETAIL ── */
+        .tdetail {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-top: 5px;
+            padding-left: 6px;
+            border-left: 1px solid var(--border2);
+            line-height: 1.7;
+        }
+
+        /* ── LIST ITEM ── */
+        .li {
+            font-size: 0.84rem;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .li i { color: var(--blue); font-size: 0.72rem; margin-top: 4px; flex-shrink: 0; }
+        .li strong { color: var(--text); }
+
+        /* ── SERVICE GRID ── */
+        .svc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        /* ── BADGE ── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 4px 11px;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            transition: all 0.2s;
+        }
+        .badge:hover { border-color: var(--blue); color: var(--blue); }
+        .badge-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+
+        /* ── CALLOUT ── */
+        .callout {
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            font-size: 0.83rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .callout i { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+        .callout.tip    { background: var(--green-dim); color: var(--text); }
+        .callout.tip i  { color: var(--green); }
+        .callout.warn   { background: var(--amber-dim); color: var(--text); }
+        .callout.warn i { color: var(--amber); }
+        .callout.key    { background: var(--blue-glow); color: var(--text); }
+        .callout.key i  { color: var(--blue); }
+
+        /* ── PROGRESS BAR ── */
+        .skill-row { margin-bottom: 10px; }
+        .skill-label { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .skill-label span { color: var(--blue); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+        .bar-bg { background: var(--border); border-radius: 99px; height: 7px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 99px; }
+        .bar-blue   { background: linear-gradient(90deg, var(--blue-dim), var(--blue)); }
+        .bar-green  { background: linear-gradient(90deg, #16a07a, var(--green)); }
+        .bar-amber  { background: linear-gradient(90deg, #d97706, var(--amber)); }
+        .bar-purple { background: linear-gradient(90deg, #7c3aed, var(--purple)); }
+
+        /* ── CERT BADGES ── */
+        .cert-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .cert {
+            background: var(--surface2);
+            border: 1px solid var(--border2);
+            border-radius: var(--radius-sm);
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ── CHECKLIST ── */
+        .checklist { list-style: none; }
+        .checklist li {
+            font-size: 0.84rem;
+            color: var(--text-dim);
+            padding: 5px 0;
+            border-bottom: 1px dashed var(--border);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .checklist li:last-child { border-bottom: none; }
+        .checklist li::before { content: "☐"; color: var(--blue); flex-shrink: 0; margin-top: 1px; }
+
+        /* ── DIVIDER ── */
+        hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+
+        /* ── LIGHT MODE ── */
+        body.light-mode {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface2: #f0f2f8;
+            --border: #dde1ef;
+            --border2: #c8cedf;
+            --text: #1a1e2e;
+            --text-dim: #4a5169;
+            --text-mute: #9299b0;
+        }
+        body.light-mode .tbox { background: #fff; }
+        body.light-mode .cert { background: #e8f4ff; border-color: #b3d9f5; }
+
+        /* ── PRINT ── */
+        @media print {
+            body { background: #fff; color: #000; padding: 0; }
+            header, .btn-theme, .countdown { display: none !important; }
+            .grid { display: block; }
+            .card { border: 1px solid #ccc; background: #fff; margin-bottom: 10px; page-break-inside: avoid; }
+            .duo { grid-template-columns: 1fr; gap: 10px; }
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1100px) {
+            .grid { grid-template-columns: 1fr; }
+            .duo  { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 10px; align-items: flex-start; }
+            .svc-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div style="max-width:100%;">
+
+<!-- ══ HEADER ══ -->
+<header>
+    <div class="header-left">
+        <h1><i class="bi bi-rocket-takeoff-fill"></i> Interjú Felkészítő <span style="color:var(--text-mute);font-weight:400;font-size:0.9rem;">V5</span></h1>
+        <p>Horváth Balázs &nbsp;|&nbsp; 2026.04.02. 14:00 &nbsp;|&nbsp; <strong style="color:var(--text);">cms electronics hungary Kft.</strong> &nbsp;|&nbsp; Fonyód</p>
+    </div>
+    <div class="header-right">
+        <button id="theme-toggle" class="btn-theme">
+            <i class="bi bi-sun-fill" id="theme-icon"></i>
+            <span id="theme-text">Világos mód</span>
+        </button>
+        <div class="countdown">
+            <div class="countdown-label">Visszaszámlálás</div>
+            <div id="timer">-- -- -- --</div>
+        </div>
+    </div>
+</header>
+
+<div class="grid">
+
+<!-- ══ 1. LOGISZTIKA ══ -->
+<div class="card">
+    <h2><i class="bi bi-geo-alt-fill"></i> Logisztika &amp; Kapcsolat</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;"><i class="bi bi-arrow-right-circle-fill" style="color:var(--green);"></i> Odaút (HU)</div>
+            <div class="item hl-blue">
+                <span class="tbox">11:10 → 13:22</span> &nbsp;Nagyatád » Fonyód
+                <div class="tdetail">
+                    <i class="bi bi-bus-front"></i> <strong>11:10</strong> Nagyatád autóbusz-állomás (3) → <strong>13:00</strong> B.máriafürdő <em>(B: 6103/107)</em><br>
+                    <i class="bi bi-train-front"></i> <strong>13:10</strong> B.máriafürdő vá. → <strong>13:22</strong> Fonyód vá. <em>(V: 875 BALATON)</em>
+                </div>
+            </div>
+
+            <div class="callout key" style="margin-top:10px;">
+                <i class="bi bi-clock-history"></i>
+                <div><strong>Tartalék idő:</strong> ~38 perc Fonyódon az interjú előtt. Kávézó / sétálós érkezés.</div>
+            </div>
+
+            <div class="lbl"><i class="bi bi-arrow-left-circle-fill" style="color:var(--amber);"></i> Hazaút – opciók</div>
+            <div class="item hl-amber">
+                <span class="tbox">15:37 → 17:41</span> <em style="font-size:0.78rem;color:var(--text-mute);">(2 átszállás)</em>
+                <div class="tdetail">
+                    <i class="bi bi-train-front"></i> 15:37 Fonyód → 15:49 B.máriafürdő <em>(V: 854 TÓPART)</em><br>
+                    <i class="bi bi-bus-front"></i> 16:05 B.máriafürdő → 16:25 Marcali <em>(B: 1569/2)</em><br>
+                    <i class="bi bi-bus-front"></i> 16:35 Marcali → 17:41 Nagyatád <em>(B: 6103/116)</em>
+                </div>
+            </div>
+            <div class="item hl-amber">
+                <span class="tbox">16:00 → 18:25</span> <em style="font-size:0.78rem;color:var(--text-mute);">(1 átszállás)</em>
+                <div class="tdetail">
+                    <i class="bi bi-bus-front"></i> 16:00 Fonyód vá. → 16:55 Marcali <em>(B: 6042/725)</em><br>
+                    <i class="bi bi-bus-front"></i> 17:40 Marcali → 18:25 Nagyatád <em>(B: 1177/7)</em>
+                </div>
+            </div>
+        </div>
+
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;"><i class="bi bi-person-fill"></i> Kapcsolat &amp; Helyszín (EN)</div>
+            <div class="item"><i class="bi bi-person-badge-fill" style="color:var(--blue);"></i> &nbsp;<strong>Zelenák Margit Andrea</strong><br><span style="font-size:0.78rem;color:var(--text-dim);">Head of HR &amp; Finance</span></div>
+            <div class="item"><i class="bi bi-telephone-fill" style="color:var(--green);"></i> &nbsp;+36 30 183 49 82<br><span style="font-size:0.78rem;color:var(--text-dim);">+36 85 561 914</span></div>
+            <div class="item"><i class="bi bi-geo-fill" style="color:var(--amber);"></i> &nbsp;<strong>8640 Fonyód, Harmatos u. 56.</strong><br><span style="font-size:0.78rem;color:var(--text-dim);">10–15 perc séta az állomástól</span></div>
+
+            <div class="callout tip" style="margin-top:8px;">
+                <i class="bi bi-lightbulb-fill"></i>
+                <div>I regularly commute from Nagyatád. While I don't have a driver's license, I have <strong>reliable transportation arrangements</strong> in place and I am fully prepared to <strong>relocate</strong>.</div>
+            </div>
+
+            <div class="lbl">Visszaút összefoglaló (EN)</div>
+            <div class="item info"><i class="bi bi-info-circle-fill" style="color:var(--blue-dim);"></i> &nbsp;Return connections available via Marcali at <strong>15:37</strong> and <strong>16:00</strong>. Both options are feasible after a 14:00 interview.</div>
+
+            <div class="lbl" style="margin-top:14px;"><i class="bi bi-check2-circle" style="color:var(--green);"></i> Nap előtti checklist</div>
+            <ul class="checklist">
+                <li>Öltöny, inge kész, vasalva</li>
+                <li>Önéletrajz nyomtatva (2 példány)</li>
+                <li>Pendrive – AI demó projekt rajta</li>
+                <li>Akkumulátor és telefon feltöltve</li>
+                <li>Jegyek / menetrend screenshot</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 2. CMS ELECTRONICS ══ -->
+<div class="card">
+    <h2><i class="bi bi-buildings-fill"></i> Cégről: CMS Electronics</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Küldetés &amp; Szolgáltatások (HU)</div>
+            <p style="font-size:0.84rem;font-weight:700;color:var(--blue);margin-bottom:10px;">CMS Electronics GmbH – Teljes körű <span class="hi">EMS</span> szolgáltató</p>
+
+            <div class="svc-grid">
+                <div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> Prototypes &amp; Small Series</div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> Design &amp; Product Launch</div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> <strong>SMT/THT gyártás</strong></div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> Tesztkoncepciók</div>
+                </div>
+                <div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> Ellátási lánc menedzsment</div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> Minőségbiztosítás</div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> Ázsiai beszerzés</div>
+                    <div class="li"><i class="bi bi-circle-fill"></i> Box Building &amp; Összeszerelés</div>
+                </div>
+            </div>
+
+            <div class="lbl">Fő iparágak</div>
+            <div class="li"><i class="bi bi-car-front-fill"></i> <strong>Autóipar:</strong> IATF 16949 min. – csúcsminőség elvárás</div>
+            <div class="li"><i class="bi bi-gear-fill"></i> <strong>Ipari elektronika:</strong> Robusztus, megbízható megoldások</div>
+            <div class="li"><i class="bi bi-train-front-fill"></i> <strong>Vasút:</strong> IRIS szabványnak megfelelő gyártás</div>
+            <div class="li"><i class="bi bi-heart-pulse-fill"></i> <strong>Orvostechnika:</strong> ISO 13485 – precizitás</div>
+            <div class="li"><i class="bi bi-lightning-fill"></i> <strong>Energia:</strong> Megújuló energiás egységek</div>
+
+            <div class="lbl" style="margin-top:14px;">Tanúsítványok</div>
+            <div class="cert-row">
+                <div class="cert"><i class="bi bi-shield-check"></i> ISO 9001</div>
+                <div class="cert"><i class="bi bi-leaf"></i> ISO 14001</div>
+                <div class="cert"><i class="bi bi-heart-pulse"></i> ISO 13485</div>
+                <div class="cert"><i class="bi bi-car-front"></i> IATF 16949</div>
+            </div>
+        </div>
+
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Corporate Excellence (EN)</div>
+            <div class="item hl-blue">CMS Electronics is a <strong>premier EMS provider</strong>, specializing in complex electronics manufacturing with a commitment to the highest quality standards.</div>
+
+            <div class="lbl">Why CMS Electronics?</div>
+            <div class="li"><i class="bi bi-shield-check"></i> <strong>Quality:</strong> Certified ISO 9001, ISO 14001, ISO 13485 &amp; IATF 16949</div>
+            <div class="li"><i class="bi bi-trophy-fill"></i> <strong>Awards:</strong> Multiple international supplier excellence awards</div>
+            <div class="li"><i class="bi bi-people-fill"></i> <strong>Team:</strong> Flat hierarchy, efficient decisions, results-oriented culture</div>
+            <div class="li"><i class="bi bi-cpu-fill"></i> <strong>Innovation:</strong> Automated testing systems → zero-defect production</div>
+
+            <div class="lbl" style="margin-top:14px;">Fonyód Site – Kulcspont (HU)</div>
+            <div class="item info">A <strong class="hi">fonyódi üzem</strong> a cég egyik legfontosabb termelési egysége. Nagy kapacitású <strong>SMT sorokat</strong> üzemeltet és szakértő <strong>tesztmérnöki csapatot</strong> integrál – ez az a pozíció, ami a célom.</div>
+
+            <div class="callout warn" style="margin-top:10px;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div><strong>Kérdezz rá:</strong> Milyen tesztrendszereket (ICT, FCT, AOI) használnak jelenleg a fonyódi üzemben? Ez mutatja az érdeklődésedet.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 3. BEMUTATKOZÁS ══ -->
+<div class="card">
+    <h2><i class="bi bi-person-workspace"></i> Bemutatkozás / Personal &amp; Background</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Személyes (HU)</div>
+            <div class="item hl-blue"><strong>37 éves</strong> vagyok, Nagyatádon élek, <strong>hajlandó vagyok költözni</strong> és hosszú távra keresek munkát – nem tervezek külföldre menni.</div>
+            <div class="item">Fiatalon <span class="hi-g">kitűnő szorgalmú és magatartású diák</span> voltam. Az egyetemen (BME MSC Villamosmérnök, <strong>2017</strong>) egy kicsit elkallódtam a tanulás mellett, de ez sokat tanított az önismeretről.</div>
+            <div class="item">Inkább <span class="hi">szerteágazó a tudásom</span>, de az <span class="hi-p">AI-jal bármiben gyorsan el tudok mélyülni</span> – ez ma komoly versenyelőny.</div>
+
+            <div class="callout tip" style="margin-top:10px;">
+                <i class="bi bi-star-fill"></i>
+                <div><strong>Erősség:</strong> Nem a memorizálás, hanem a <strong>rendszerszintű gondolkodás</strong> és a gyors adaptáció a fő erőm.</div>
+            </div>
+        </div>
+
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Professional Identity (EN)</div>
+            <div class="item hl-blue">I am <strong>37 years old</strong>, currently based in Nagyatád. I am <strong>fully prepared to relocate</strong> for a long-term position — committed to building my career here, not abroad.</div>
+            <div class="item">I hold an <span class="hi">MSc in Electrical Engineering from BME</span> (2017). I was a highly diligent student — results-oriented and dedicated throughout my academic career.</div>
+            <div class="item">I possess a <strong>broad technical knowledge base</strong> and the ability to <span class="hi-p">rapidly master new domains by leveraging AI-assisted learning</span> — a significant competitive advantage in today's fast-moving tech landscape.</div>
+
+            <div class="lbl" style="margin-top:14px;">Kompetenciák / Skills snapshot</div>
+            <div class="skill-row">
+                <div class="skill-label">C / C++ (akadémiai alap) <span>70%</span></div>
+                <div class="bar-bg"><div class="bar-fill bar-blue" style="width:70%"></div></div>
+            </div>
+            <div class="skill-row">
+                <div class="skill-label">HTML / CSS / JavaScript <span>80%</span></div>
+                <div class="bar-bg"><div class="bar-fill bar-green" style="width:80%"></div></div>
+            </div>
+            <div class="skill-row">
+                <div class="skill-label">AI-asszisztált fejlesztés <span>90%</span></div>
+                <div class="bar-bg"><div class="bar-fill bar-purple" style="width:90%"></div></div>
+            </div>
+            <div class="skill-row">
+                <div class="skill-label">Gyártási folyamatok (EMS) <span>60%</span></div>
+                <div class="bar-bg"><div class="bar-fill bar-amber" style="width:60%"></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 4. TAPASZTALAT ══ -->
+<div class="card">
+    <h2><i class="bi bi-lightning-charge-fill"></i> Sikerek &amp; Tapasztalat / Experience</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Szakmai (HU)</div>
+            <div class="item">Kaposváron és Nagyatádon él a családom, ezért elsőként a <strong>Videotonnál</strong> helyezkedtem el, majd a <strong>KVGY-vel együtt ~3 évet</strong> töltöttem az iparban.</div>
+            <div class="item"><strong>C és C++ programozásból 10 kreditpont</strong> (~400 óra akadémiai képzés). Az elmúlt évben napi több óra <span class="hi">webdev (HTML, CSS, JS)</span> – önfejlesztés.</div>
+            <div class="item hl-green"><i class="bi bi-award-fill" style="color:var(--green);"></i> &nbsp;<strong>Siker – Videoton hajszárítósor:</strong> Felismertem, hogy a 4 jegyű operátor-azonosítók elhagyása jelentős ciklusidő-megtakarítást eredményez a sori folyamatban.</div>
+            <div class="item hl-blue"><i class="bi bi-cpu-fill" style="color:var(--blue);"></i> &nbsp;<strong>Motivációs fordulópont:</strong> Az automata ellenőrzőgép kódjára pillantva jöttem rá, hogy a fejlesztés nem annyira bonyolult, mint hittem.</div>
+            <div class="item">Elmúlt <strong>6 évben</strong> önkormányzati <span class="hi-a">műszaki menedzser és energetikus</span> – projekt- és feladatmenedzsment, hatósági kommunikáció.</div>
+        </div>
+
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Industrial Focus (EN)</div>
+            <div class="item">I have <strong>3 years of experience in the industrial sector</strong>, including roles at Videoton and KVGY — direct exposure to EMS-type production environments.</div>
+            <div class="item">Strong foundation in <span class="hi">C/C++</span> with <strong>400+ academic hours</strong>. Over the past year, I have maintained a <strong>daily web development practice</strong>.</div>
+            <div class="item hl-green"><strong>Key Achievement:</strong> At Videoton, I identified a <span class="hi-g">significant efficiency improvement</span> on the production line by optimizing the PCB operator identification process — reducing cycle time.</div>
+            <div class="item hl-blue"><strong>Technical Confidence:</strong> I gained confidence by <span class="hi">analyzing the codebase</span> of automated inspection machines during developer onsite support — I understood it.</div>
+
+            <div class="lbl" style="margin-top:14px;">Karrierív / Timeline</div>
+            <div style="position:relative;padding-left:18px;border-left:2px solid var(--border2);">
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:0.72rem;color:var(--text-mute);">2017</div>
+                    <div style="font-size:0.83rem;color:var(--text-dim);">BME MSC Villamosmérnök végzés</div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:0.72rem;color:var(--text-mute);">2017–2020</div>
+                    <div style="font-size:0.83rem;"><strong>Videoton / KVGY</strong> – Ipari teszttechnikus</div>
+                </div>
+                <div style="margin-bottom:10px;">
+                    <div style="font-size:0.72rem;color:var(--text-mute);">2020–2026</div>
+                    <div style="font-size:0.83rem;color:var(--text-dim);">Önkormányzat – Műszaki menedzser &amp; Energetikus</div>
+                </div>
+                <div>
+                    <div style="font-size:0.72rem;color:var(--green);font-weight:700;">2026.04.02.</div>
+                    <div style="font-size:0.83rem;font-weight:700;color:var(--green);">→ CMS Electronics interjú</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 5. AJÁNLAT – FULL WIDTH ══ -->
+<div class="card full card-green">
+    <h2><i class="bi bi-briefcase-fill"></i> Ajánlat / Proposal</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Pénzügyi elvárás (HU)</div>
+            <div class="item hl-green" style="font-size:1rem;"><strong>Bruttó <span class="hi-g">1 250 000 Ft / hó</span></strong> az elvárásunk – teljes lelkesedéssel és lendülettel végezném a munkát.</div>
+            <div class="item">Ha szükséges, tárgyalható – de ez az a szint, ahol hosszú távon motivált és elkötelezett tudok maradni.</div>
+            <div class="item hl-blue"><i class="bi bi-shield-lock-fill" style="color:var(--blue);"></i> &nbsp;<strong>Biztonsági javaslat:</strong> Otthon fejlesztett kódot pendrive-on hoznék be – hálózatra kötés előtt <strong>ellenőrizhetik a biztonságát</strong>. Zero-trust megközelítés.</div>
+        </div>
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Financial Offer (EN)</div>
+            <div class="item hl-green" style="font-size:1rem;">My salary expectation is <strong><span class="hi-g">1,250,000 HUF gross/month</span></strong>. In return, I offer absolute commitment, professional drive, and enthusiasm.</div>
+            <div class="item">Negotiable if needed — but this is the level at which I can remain <strong>long-term motivated and loyal</strong>.</div>
+            <div class="item hl-blue"><strong>Operational Proposal:</strong> I can develop code independently at home, which can then be <strong>verified for safety</strong> before deployment — a structured, low-risk approach.</div>
+
+            <div class="callout tip" style="margin-top:10px;">
+                <i class="bi bi-graph-up-arrow"></i>
+                <div><strong>Értékajánlat:</strong> Egy BME MSc mérnök, napi szintű AI + webdev gyakorlattal, ipari EMS tapasztalattal – <strong>kevés ilyen jelölt van a piacon</strong>.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 6. STRATÉGIAI TANÁCSOK – FULL WIDTH ══ -->
+<div class="card full card-accent">
+    <h2><i class="bi bi-lightbulb-fill"></i> Interjú Javaslatok / Strategic Advice</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Tanácsok (HU) – Kiemelt pontok</div>
+
+            <div class="item hl-green" style="margin-bottom:9px;">
+                <strong>1. <span class="hi-g">Gyártási hatékonyság (Videoton)</span></strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">Emeld ki a hajszárítósor példát! Bizonyítja, hogy nemcsak kódolsz, hanem <strong>érted a gyártási folyamatokat</strong> és keresed a költségalapú optimalizálást – EMS szektorban ez hatalmas plusz.</span>
+            </div>
+            <div class="item hl-blue">
+                <strong>2. <span class="hi">Technikai kíváncsiság (Tesztgépek)</span></strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">Meséld el az automata ellenőrzőgép esetét. Mutasd, hogy <strong>nem ijedsz meg a komplex rendszerektől</strong> – sőt, természetes kíváncsiság vezet.</span>
+            </div>
+            <div class="item hl-purple">
+                <strong>3. <span class="hi-p">AI mint gyorsítóerő</span></strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">Hangsúlyozd: bármilyen teszt–keretrendszert (pl. specifikus ICT/FCT szoftvert) <strong>napok alatt készségszinten elsajátítasz</strong> AI-asszisztált tanulással.</span>
+            </div>
+            <div class="item hl-amber">
+                <strong>4. <span class="hi-a">Hosszú távú stabilitás</span></strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">A CMS-nek fontos a lojalitás. Erősítsd meg: Fonyód ideális helyszín, <strong>kész vagy a költözésre</strong>, stabil többéves együttműködést keresel.</span>
+            </div>
+            <div class="item hl-green">
+                <strong>5. <span class="hi-g">Programozói fegyelem</span></strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">Napi webfejlesztési rutin az önkormányzati munka MELLETT is – ez mutatja a <strong>belső motivációt és a kódolási sebesség fenntartását</strong>.</span>
+            </div>
+
+            <div class="callout warn" style="margin-top:10px;">
+                <i class="bi bi-exclamation-diamond-fill"></i>
+                <div><strong>Kerüld:</strong> Az egyetemi elkallódást ne hozd fel elsőként – csak ha rákérdeznek, és akkor is pozitív keretben (önismeret, fejlődés).</div>
+            </div>
+        </div>
+
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Emphasis Points (EN – Ready to Use)</div>
+
+            <div class="item hl-green">
+                <strong>1. Process Optimization:</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">"I'd like to highlight my experience at Videoton, where I identified a <strong>significant cost-saving opportunity</strong> by optimizing the PCB operator identification process — demonstrating my focus on manufacturing efficiency."</span>
+            </div>
+            <div class="item hl-blue">
+                <strong>2. High Adaptability:</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">"With my BME Electrical Engineering background and my ability to <strong>leverage AI for rapid learning</strong>, I can quickly master any new technical domain or test system required for this role."</span>
+            </div>
+            <div class="item hl-purple">
+                <strong>3. Quality Awareness:</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">"I have a natural curiosity for complex systems. Analyzing the codebase of automated inspection machines gave me the <strong>confidence to manage and improve hardware-close software</strong>."</span>
+            </div>
+            <div class="item hl-amber">
+                <strong>4. Commitment:</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">"Fonyód is a strategic location for me, and <strong>I am fully prepared to relocate</strong>. I am looking for a long-term commitment where I can contribute to the company's success over many years."</span>
+            </div>
+            <div class="item hl-green">
+                <strong>5. Professional Discipline:</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);">"Even while working in different roles, I have maintained a <strong>daily coding routine</strong> for the past year — ensuring my technical skills and problem-solving abilities remain sharp."</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 7. KEZDŐMONDATOK & KULCSSZAVAK – FULL WIDTH ══ -->
+<div class="card full card-blue">
+    <h2><i class="bi bi-chat-quote-fill"></i> Kezdőmondatok &amp; Kulcsszavak / Openers &amp; Keywords</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Ajánlott kezdőmondatok (HU)</div>
+            <div class="item hl-blue">"Tisztelt Hölgyem/Uram, köszönöm megtisztelő meghívásukat! Örömmel ismerkedem meg a fonyódi gyárral és a csapattal."</div>
+            <div class="item">"Horváth Balázs vagyok, villamosmérnök. Azért jelentkeztem, mert a CMS Electronics szakmai színvonala pont azt az elvárást képviseli, ahol <strong>hosszú távon látom a jövőmet</strong>."</div>
+            <div class="item hl-green">"Azt keresem ebben a munkában, ami <strong>visszahozza azt az érzést</strong>, amit az automatizált ellenőrzőgép kódjának olvasásakor éreztem – azt, hogy itt tényleg le tudok merülni a technológiában."</div>
+
+            <div class="lbl" style="margin-top:14px;">Kulcsszavak (HU)</div>
+            <div class="badge-wrap">
+                <span class="badge"><i class="bi bi-cpu"></i> Beágyazott rendszerek</span>
+                <span class="badge"><i class="bi bi-speedometer2"></i> Gyártásoptimalizálás</span>
+                <span class="badge"><i class="bi bi-graph-up"></i> Analitikus szemlélet</span>
+                <span class="badge"><i class="bi bi-heart"></i> Hosszú távú lojalitás</span>
+                <span class="badge"><i class="bi bi-robot"></i> AI-támogatott fejlesztés</span>
+                <span class="badge"><i class="bi bi-mortarboard"></i> BME MSC Villamosmérnök</span>
+                <span class="badge"><i class="bi bi-layers"></i> SMT/THT gyártástechnológia</span>
+                <span class="badge"><i class="bi bi-shield-check"></i> Quality Assurance</span>
+                <span class="badge"><i class="bi bi-code-slash"></i> C/C++ programozás</span>
+                <span class="badge"><i class="bi bi-lightning"></i> ICT/FCT tesztelés</span>
+            </div>
+        </div>
+
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Opening Sentences (EN)</div>
+            <div class="item hl-blue">"Thank you very much for having me here today. I am excited to learn more about your Fonyód facility and the team."</div>
+            <div class="item">"I am Balázs Horváth, an electrical engineer. I applied because CMS Electronics represents the <strong>high professional standard</strong> where I wish to build a long-term career."</div>
+            <div class="item hl-green">"What excites me most about this role is the opportunity to <strong>bridge my engineering background with hands-on test development</strong> — something I've been preparing for through daily practice."</div>
+
+            <div class="lbl" style="margin-top:14px;">Keywords (EN)</div>
+            <div class="badge-wrap">
+                <span class="badge"><i class="bi bi-cpu"></i> Embedded Systems</span>
+                <span class="badge"><i class="bi bi-speedometer2"></i> Process Optimization</span>
+                <span class="badge"><i class="bi bi-graph-up"></i> Analytical Mindset</span>
+                <span class="badge"><i class="bi bi-heart"></i> Long-term Loyalty</span>
+                <span class="badge"><i class="bi bi-robot"></i> AI-Assisted Development</span>
+                <span class="badge"><i class="bi bi-mortarboard"></i> Electrical Engineer (MSc)</span>
+                <span class="badge"><i class="bi bi-layers"></i> SMT/THT Manufacturing</span>
+                <span class="badge"><i class="bi bi-box-seam"></i> Supply Chain Mgmt</span>
+                <span class="badge"><i class="bi bi-code-slash"></i> C/C++ Programming</span>
+                <span class="badge"><i class="bi bi-lightning"></i> ICT/FCT Testing</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 8. VÁRHATÓ KÉRDÉSEK – FULL WIDTH ══ -->
+<div class="card full">
+    <h2><i class="bi bi-question-circle-fill"></i> Várható kérdések &amp; Javasolt válaszok</h2>
+    <div class="duo">
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Nehéz kérdések (HU) &amp; hogyan kezeld</div>
+
+            <div class="item hl-amber">
+                <strong><i class="bi bi-question-lg" style="color:var(--amber);"></i> „Miért nem dolgozik már az iparban?"</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);margin-top:4px;display:block;">→ A helyi munkalehetőségek korlátozottak voltak Nagyatádon, az önkormányzati pozíció stabil megélhetést biztosított. Közben azonban napi szinten fejlesztettem magam, és <strong>most aktívan keresem a visszatérést az iparba</strong>, ahol a mérnöki munkám valódi értéket teremt.</span>
+            </div>
+            <div class="item hl-amber">
+                <strong><i class="bi bi-question-lg" style="color:var(--amber);"></i> „Miért nincs jogosítványa?"</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);margin-top:4px;display:block;">→ A tömegközlekedés számomra <strong>megbízható és tervezett</strong>. Fonyódra az út logisztikailag megoldott. Költözés esetén ez a kérdés teljesen megszűnik, és erre nyitott vagyok.</span>
+            </div>
+            <div class="item hl-red">
+                <strong><i class="bi bi-question-lg" style="color:var(--red);"></i> „Van konkrét teszttechnikai tapasztalata?"</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);margin-top:4px;display:block;">→ Közvetlenül nem, de <strong>láttam belülről az automatizált tesztrendszereket</strong> Videotonon. Az elméleti alapom erős (BME MSc), és az AI-asszisztált tanulással <strong>néhány hét alatt produktív tudok lenni</strong> bármilyen konkrét rendszerben.</span>
+            </div>
+        </div>
+
+        <div class="lang-col">
+            <div class="lbl" style="margin-top:0;">Tough Questions (EN) &amp; How to Handle</div>
+
+            <div class="item hl-amber">
+                <strong><i class="bi bi-question-lg" style="color:var(--amber);"></i> "Why did you leave the industry?"</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);margin-top:4px;display:block;">→ "Local industrial opportunities were limited. The municipal role provided stability, but I maintained my technical skills daily. <strong>I am now actively seeking to return</strong> to an environment where I can apply my full engineering potential."</span>
+            </div>
+            <div class="item hl-amber">
+                <strong><i class="bi bi-question-lg" style="color:var(--amber);"></i> "Do you have specific test engineering experience?"</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);margin-top:4px;display:block;">→ "Not in a formal role, but I have <strong>first-hand exposure to automated test systems at Videoton</strong>. My strong engineering foundation and AI-assisted learning approach means I can reach <strong>productive proficiency in weeks, not months</strong>."</span>
+            </div>
+            <div class="item hl-green">
+                <strong><i class="bi bi-question-lg" style="color:var(--green);"></i> "Where do you see yourself in 5 years?"</strong><br>
+                <span style="font-size:0.82rem;color:var(--text-dim);margin-top:4px;display:block;">→ "I see myself as a <strong>senior test engineer or team-lead at CMS Electronics</strong>, having contributed to the optimization of your test systems and having built a deep expertise in your specific product domains."</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ 9. FOOTER – AI TOOL ══ -->
+<div class="card full" style="border-top:2px solid var(--blue-dim);text-align:center;padding:1.1rem;">
+    <p style="font-size:0.95rem;margin-bottom:6px;">
+        <i class="bi bi-robot" style="color:var(--blue);margin-right:8px;"></i>
+        <strong>Saját fejlesztésű webes energetikai AI segéd:</strong>
+        &nbsp;<a href="https://nrg-ai.vercel.app" target="_blank" style="color:var(--blue-dim);text-decoration:none;font-weight:700;">nrg-ai.vercel.app</a>
+        &nbsp;<span style="color:var(--text-mute);font-size:0.8rem;">(Belépési kód: <strong style="color:var(--text);">7575</strong>)</span>
+    </p>
+    <p style="font-size:0.78rem;color:var(--text-mute);">V5 – Fejlesztette: Antigravity AI &nbsp;|&nbsp; 2026.04.01.</p>
+</div>
+
+</div><!-- /grid -->
+</div><!-- /container -->
+
+<script>
+    const body = document.body;
+    const themeBtn = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeText = document.getElementById('theme-text');
+    const timerEl = document.getElementById('timer');
+
+    function syncThemeUI() {
+        const isLight = body.classList.contains('light-mode');
+        themeIcon.className = isLight ? 'bi bi-moon-stars-fill' : 'bi bi-sun-fill';
+        themeText.textContent = isLight ? 'Sötét mód' : 'Világos mód';
+    }
+
+    themeBtn.addEventListener('click', () => {
+        body.classList.toggle('light-mode');
+        localStorage.setItem('theme', body.classList.contains('light-mode') ? 'light' : 'dark');
+        syncThemeUI();
+    });
+
+    if (localStorage.getItem('theme') === 'light') {
+        body.classList.add('light-mode');
+    }
+    syncThemeUI();
+
+    const TARGET = new Date('2026-04-02T14:00:00').getTime();
+    function tick() {
+        const diff = TARGET - Date.now();
+        if (diff <= 0) { timerEl.textContent = '🎯 AZ INTERJÚ ELKEZDŐDÖTT!'; return; }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        timerEl.textContent = `${d}n ${String(h).padStart(2,'0')}ó ${String(m).padStart(2,'0')}p ${String(s).padStart(2,'0')}mp`;
+    }
+    setInterval(tick, 1000);
+    tick();
+</script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎙️ Interview TTS Player – Bilingual</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #08090c;
+    --surface:   #10121a;
+    --surface2:  #161923;
+    --border:    #1e2230;
+    --border2:   #2a2f42;
+    --blue:      #38bdf8;
+    --blue-dim:  #0ea5e9;
+    --blue-glow: rgba(56,189,248,0.12);
+    --green:     #22d3a0;
+    --green-dim: rgba(34,211,160,0.12);
+    --amber:     #fbbf24;
+    --red:       #f87171;
+    --purple:    #a78bfa;
+    --text:      #e8eaf0;
+    --text-dim:  #8892a4;
+    --text-mute: #4a5169;
+    --radius:    10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── PLAYER BAR ── */
+  .player-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(16,18,26,0.97);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .player-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .controls { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; flex: 1; }
+
+  .btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s;
+    padding: 8px 15px;
+  }
+  .btn-play  { background: var(--blue); color: #000; min-width: 96px; }
+  .btn-play:hover { background: #7dd3fc; }
+  .btn-stop  { background: var(--surface2); border: 1px solid var(--border2); color: var(--red); }
+  .btn-stop:hover { background: rgba(248,113,113,0.1); }
+  .btn-step  { background: var(--surface2); border: 1px solid var(--border2); color: var(--text-dim); }
+  .btn-step:hover { border-color: var(--blue); color: var(--blue); }
+
+  .speed-wrap {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 12px;
+  }
+  .speed-label { font-size: 0.7rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.06em; }
+  .speed-val { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 700; color: var(--blue); min-width: 34px; text-align: center; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 85px; height: 4px; background: var(--border2); border-radius: 99px; outline: none; cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--blue); cursor: pointer;
+  }
+
+  .voice-wrap {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 6px 10px;
+  }
+  .voice-wrap label { font-size: 0.7rem; color: var(--text-mute); text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  select { background: transparent; border: none; color: var(--text-dim); font-family: 'Inter', sans-serif; font-size: 0.8rem; outline: none; cursor: pointer; max-width: 170px; }
+  select option { background: #1a1f2e; color: var(--text); }
+
+  .progress-info { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-mute); margin-left: auto; white-space: nowrap; }
+  .progress-info span { color: var(--blue); font-weight: 700; }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; padding: 22px 20px 60px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+  .progress-bar-wrap { height: 3px; background: var(--border); border-radius: 99px; margin-bottom: 22px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue-dim), var(--blue)); border-radius: 99px; width: 0%; transition: width 0.3s; }
+
+  /* column headers */
+  .col-headers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  .col-header {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-mute);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .col-header .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-en { background: var(--blue); }
+  .dot-hu { background: var(--amber); }
+
+  /* ── PARA ROW ── */
+  .para-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 9px;
+    cursor: pointer;
+  }
+  .para-row:hover .cell-en,
+  .para-row:hover .cell-hu { border-color: var(--blue-dim); background: rgba(56,189,248,0.04); }
+
+  .cell {
+    border-radius: var(--radius);
+    padding: 12px 15px;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    border: 1px solid var(--border);
+  }
+  .cell-en { background: var(--surface); color: var(--text-dim); }
+  .cell-hu { background: var(--surface2); color: var(--text-mute); font-style: italic; border-left: 2px solid var(--border2); }
+
+  /* Active */
+  .para-row.active .cell-en,
+  .para-row.active .cell-hu { border-color: var(--blue); }
+  .para-row.active .cell-en { background: rgba(56,189,248,0.06); color: var(--text); border-left: 3px solid var(--blue); }
+  .para-row.active .cell-hu { background: rgba(56,189,248,0.03); color: var(--text-dim); border-left: 3px solid var(--blue-dim); }
+
+  /* Speaking */
+  .para-row.speaking .cell-en { background: rgba(34,211,160,0.08); color: var(--text); border-left: 3px solid var(--green); border-color: var(--green); animation: pulse-border 1.2s ease-in-out infinite; }
+  .para-row.speaking .cell-hu { background: rgba(34,211,160,0.04); color: var(--text-dim); border-left: 3px solid rgba(34,211,160,0.5); border-color: rgba(34,211,160,0.3); font-style: normal; }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: var(--green); }
+    50%       { border-color: rgba(34,211,160,0.35); }
+  }
+
+  .para-num { font-family: 'JetBrains Mono', monospace; font-size: 0.67rem; color: var(--text-mute); min-width: 22px; margin-top: 2px; font-weight: 700; flex-shrink: 0; }
+  .para-row.speaking .para-num { color: var(--green); }
+  .para-row.active   .para-num { color: var(--blue); }
+
+  .cell-text { flex: 1; }
+
+  /* wave */
+  .wave { display: none; align-items: center; gap: 2px; margin-left: 6px; margin-top: 4px; flex-shrink: 0; }
+  .para-row.speaking .wave { display: flex; }
+  .wave span { display: block; width: 3px; height: 13px; background: var(--green); border-radius: 99px; animation: wave-anim 0.8s ease-in-out infinite; }
+  .wave span:nth-child(2) { animation-delay: 0.1s; height: 18px; }
+  .wave span:nth-child(3) { animation-delay: 0.2s; }
+  .wave span:nth-child(4) { animation-delay: 0.12s; height: 16px; }
+  @keyframes wave-anim { 0%, 100% { transform: scaleY(0.5); opacity: 0.5; } 50% { transform: scaleY(1); opacity: 1; } }
+
+  .hint { text-align: center; font-size: 0.74rem; color: var(--text-mute); margin-top: 18px; padding: 10px; border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+
+  @media (max-width: 700px) {
+    .col-headers, .para-row { grid-template-columns: 1fr; }
+    .cell-hu { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="player-bar">
+  <div class="player-title">🎙️ Interview Player</div>
+  <div class="controls">
+    <button class="btn btn-step" id="btn-prev">⏮ Prev</button>
+    <button class="btn btn-play" id="btn-play">▶ Play</button>
+    <button class="btn btn-stop" id="btn-stop">⏹ Stop</button>
+    <button class="btn btn-step" id="btn-next">Next ⏭</button>
+
+    <div class="speed-wrap">
+      <span class="speed-label">Speed</span>
+      <input type="range" id="speed-slider" min="0.5" max="2.0" step="0.1" value="1.0">
+      <span class="speed-val" id="speed-val">1.0×</span>
+    </div>
+
+    <div class="voice-wrap">
+      <label for="voice-select">Voice</label>
+      <select id="voice-select"><option>Loading…</option></select>
+    </div>
+  </div>
+  <div class="progress-info"><span id="cur-num">0</span> / <span id="total-num">0</span></div>
+</div>
+
+<div class="content">
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+
+  <div class="col-headers">
+    <div class="col-header"><span class="dot dot-en"></span> English – felolvasott szöveg</div>
+    <div class="col-header"><span class="dot dot-hu"></span> Magyar – fordítás</div>
+  </div>
+
+  <div id="para-list"></div>
+  <div class="hint">💡 Kattints bármelyik sorra az onnan való indításhoz &nbsp;·&nbsp; Space = Play/Pause &nbsp;·&nbsp; ← → = léptetés &nbsp;·&nbsp; Esc = Stop</div>
+</div>
+
+<script>
+const PAIRS = [
+  {
+    en: "I regularly commute from Nagyatád. While I don't have a driver's license, I have reliable transportation arrangements in place and I am fully prepared to relocate.",
+    hu: "Rendszeresen ingázok Nagyatádról. Bár nincs jogosítványom, megbízható közlekedési megoldással rendelkezem, és teljes mértékben kész vagyok a költözésre."
+  },
+  {
+    en: "Return connections available via Marcali at 15:37 and 16:00. Both options are feasible after a 14:00 interview.",
+    hu: "Visszafelé Marcalin át 15:37 és 16:00-kor van csatlakozás. Mindkét opció reális egy 14:00-ás interjút követően."
+  },
+  {
+    en: "CMS Electronics is a premier EMS provider, specializing in complex electronics manufacturing with a commitment to the highest quality standards.",
+    hu: "A CMS Electronics vezető EMS-szolgáltató, amely komplex elektronikai gyártásra specializálódott, a legmagasabb minőségi elvárások mellett."
+  },
+  {
+    en: "Quality: Certified ISO 9001, ISO 14001, ISO 13485 and IATF 16949. Awards: Multiple international supplier excellence awards. Team: Flat hierarchy, efficient decisions, results-oriented culture. Innovation: Automated testing systems with zero-defect production.",
+    hu: "Minőség: ISO 9001, 14001, 13485 és IATF 16949 tanúsítványok. Díjak: Több nemzetközi beszállítói kiválóság-díj. Csapat: Lapos hierarchia, hatékony döntések. Innováció: Automatizált tesztrendszerek, nulla hibás gyártás."
+  },
+  {
+    en: "I am 37 years old, currently based in Nagyatád. I am fully prepared to relocate for a long-term position — committed to building my career here, not abroad.",
+    hu: "37 éves vagyok, jelenleg Nagyatádon élek. Teljes mértékben kész vagyok a költözésre egy hosszú távú pozícióért – itthon szeretném felépíteni a karrieremet, nem külföldön."
+  },
+  {
+    en: "I hold an MSc in Electrical Engineering from BME, 2017. I was a highly diligent student — results-oriented and dedicated throughout my academic career.",
+    hu: "MSc fokozatot szerztem a BME-n, villamosmérnöki szakon, 2017-ben. Szorgalmas, eredményorientált és elkötelezett hallgató voltam."
+  },
+  {
+    en: "I possess a broad technical knowledge base and the ability to rapidly master new domains by leveraging AI-assisted learning — a significant competitive advantage in today's fast-moving tech landscape.",
+    hu: "Széleskörű műszaki tudással rendelkezem, és képes vagyok gyorsan elsajátítani új területeket AI-asszisztált tanulással – ez komoly versenyelőny a mai gyorsan változó technológiai környezetben."
+  },
+  {
+    en: "I have 3 years of experience in the industrial sector, including roles at Videoton and KVGY — direct exposure to EMS-type production environments.",
+    hu: "3 éves ipari tapasztalatom van, beleértve a Videoton-nál és a KVGY-nél töltött időt – közvetlen rálátással az EMS-típusú gyártási környezetekre."
+  },
+  {
+    en: "Strong foundation in C and C++ with 400 plus academic hours. Over the past year, I have maintained a daily web development practice.",
+    hu: "Erős alap C és C++ programozásban, több mint 400 akadémiai óra keretében. Az elmúlt évben napi szintű webfejlesztési gyakorlatot folytatok."
+  },
+  {
+    en: "Key Achievement: At Videoton, I identified a significant efficiency improvement on the production line by optimizing the PCB operator identification process — reducing cycle time.",
+    hu: "Fő eredmény: A Videoton-nál azonosítottam egy jelentős hatékonyságjavítási lehetőséget a gyártósoron a PCB operátor-azonosítási folyamat optimalizálásával – ezzel csökkentve a ciklusidőt."
+  },
+  {
+    en: "Technical Confidence: I gained confidence by analyzing the codebase of automated inspection machines during developer onsite support — I understood it.",
+    hu: "Technikai önbizalom: Magabiztosságot szereztem az automatizált ellenőrzőgépek kódjának elemzésével fejlesztői helyszíni support során – megértettem, hogyan működik."
+  },
+  {
+    en: "My salary expectation is 1,250,000 HUF gross per month. In return, I offer absolute commitment, professional drive, and enthusiasm.",
+    hu: "Bérigényem havi 1 250 000 Ft bruttó. Cserébe teljes elkötelezettséget, szakmai lendületet és lelkesedést nyújtok."
+  },
+  {
+    en: "Negotiable if needed — but this is the level at which I can remain long-term motivated and loyal.",
+    hu: "Tárgyalható, ha szükséges – de ez az a szint, amelyen hosszú távon motivált és lojális tudok maradni."
+  },
+  {
+    en: "Operational Proposal: I can develop code independently at home, which can then be verified for safety before deployment — a structured, low-risk approach.",
+    hu: "Működési javaslat: Otthon is tudok önállóan kódot fejleszteni, amelyet telepítés előtt biztonsági szempontból ellenőrizhetnek – strukturált, alacsony kockázatú megközelítés."
+  },
+  {
+    en: "I'd like to highlight my experience at Videoton, where I identified a significant cost-saving opportunity by optimizing the PCB operator identification process — demonstrating my focus on manufacturing efficiency.",
+    hu: "Ki szeretném emelni a Videoton-nál szerzett tapasztalatomat, ahol jelentős költségmegtakarítási lehetőséget azonosítottam a PCB operátor-azonosítási folyamat optimalizálásával – ez jól mutatja gyártási hatékonyság iránti elkötelezettségemet."
+  },
+  {
+    en: "With my BME Electrical Engineering background and my ability to leverage AI for rapid learning, I can quickly master any new technical domain or test system required for this role.",
+    hu: "BME-s villamosmérnöki hátteremmel és az AI-alapú gyors tanulásra való képességemmel bármilyen új műszaki területet vagy tesztrendszert gyorsan el tudok sajátítani."
+  },
+  {
+    en: "I have a natural curiosity for complex systems. Analyzing the codebase of automated inspection machines gave me the confidence to manage and improve hardware-close software.",
+    hu: "Természetes kíváncsiságot érzek az összetett rendszerek iránt. Az automatizált ellenőrzőgépek kódjának elemzése megadta azt az önbizalmat, hogy hardverközeli szoftvereket is kezelni és fejleszteni tudjak."
+  },
+  {
+    en: "Fonyód is a strategic location for me, and I am fully prepared to relocate. I am looking for a long-term commitment where I can contribute to the company's success over many years.",
+    hu: "Fonyód stratégiai helyszín számomra, és teljes mértékben kész vagyok a költözésre. Hosszú távú együttműködést keresek, ahol éveken át hozzájárulhatok a vállalat sikeréhez."
+  },
+  {
+    en: "Even while working in different roles, I have maintained a daily coding routine for the past year — ensuring my technical skills and problem-solving abilities remain sharp.",
+    hu: "Még más munkakörökben dolgozva is fenntartottam a napi kódolási rutint az elmúlt évben – ezzel gondoskodva arról, hogy műszaki készségeim és problémamegoldó képességem éles maradjon."
+  },
+  {
+    en: "Thank you very much for having me here today. I am excited to learn more about your Fonyód facility and the team.",
+    hu: "Köszönöm szépen, hogy fogadtak ma. Örömmel szeretnék többet megtudni a fonyódi üzemről és a csapatról."
+  },
+  {
+    en: "I am Balázs Horváth, an electrical engineer. I applied because CMS Electronics represents the high professional standard where I wish to build a long-term career.",
+    hu: "Horváth Balázs vagyok, villamosmérnök. Azért jelentkeztem, mert a CMS Electronics azt a magas szakmai színvonalat képviseli, ahol hosszú távon szeretném felépíteni a karrieremet."
+  },
+  {
+    en: "What excites me most about this role is the opportunity to bridge my engineering background with hands-on test development — something I've been preparing for through daily practice.",
+    hu: "Ami a legjobban izgat ebben a pozícióban, az a lehetőség, hogy összekössem mérnöki hátteremet a gyakorlati tesztfejlesztéssel – amire napi gyakorlattal készültem."
+  },
+  {
+    en: "Embedded Systems. Process Optimization. Analytical Mindset. Long-term Loyalty. AI-Assisted Development. Electrical Engineer with MSc. SMT and THT Manufacturing. Supply Chain Management. C and C++ Programming. ICT and FCT Testing.",
+    hu: "Beágyazott rendszerek. Folyamatoptimalizálás. Analitikus szemlélet. Hosszú távú lojalitás. AI-asszisztált fejlesztés. MSc Villamosmérnök. SMT és THT gyártás. Ellátási lánc menedzsment. C és C++ programozás. ICT és FCT tesztelés."
+  },
+  {
+    en: "Local industrial opportunities were limited. The municipal role provided stability, but I maintained my technical skills daily. I am now actively seeking to return to an environment where I can apply my full engineering potential.",
+    hu: "A helyi ipari lehetőségek korlátozottak voltak. Az önkormányzati pozíció stabilitást biztosított, de naponta fejlesztettem műszaki készségeimet. Most aktívan keresem a visszatérést olyan környezetbe, ahol teljes mérnöki tudásomat alkalmazhatom."
+  },
+  {
+    en: "Not in a formal role, but I have first-hand exposure to automated test systems at Videoton. My strong engineering foundation and AI-assisted learning approach means I can reach productive proficiency in weeks, not months.",
+    hu: "Nem formális szerepkörben, de közvetlenül megismertem az automatizált tesztrendszereket a Videoton-nál. Erős mérnöki alapjaim és AI-asszisztált tanulási módszeremet alkalmazva heteken belül – nem hónapok alatt – produktív tudásszintet érek el."
+  },
+  {
+    en: "I see myself as a senior test engineer or team-lead at CMS Electronics, having contributed to the optimization of your test systems and having built a deep expertise in your specific product domains.",
+    hu: "Senior tesztmérnökként vagy csapatvezetőként látom magam a CMS Electronics-nál, miután hozzájárultam a tesztrendszerek optimalizálásához és mély szaktudást építettem fel a specifikus termékterületeken."
+  }
+];
+
+// ── STATE ──────────────────────────────────────────────────────
+let currentIndex = -1;
+let isPlaying = false;
+let utterance = null;
+let voices = [];
+
+// ── BUILD LIST ─────────────────────────────────────────────────
+const paraList  = document.getElementById('para-list');
+const totalEl   = document.getElementById('total-num');
+const curEl     = document.getElementById('cur-num');
+const fillEl    = document.getElementById('progress-fill');
+
+totalEl.textContent = PAIRS.length;
+
+PAIRS.forEach((pair, i) => {
+  const row = document.createElement('div');
+  row.className = 'para-row';
+  row.dataset.index = i;
+  row.innerHTML = `
+    <div class="cell cell-en">
+      <div class="para-num">${i + 1}</div>
+      <div class="cell-text">${pair.en}</div>
+      <div class="wave"><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="cell cell-hu">
+      <div class="para-num">${i + 1}</div>
+      <div class="cell-text">${pair.hu}</div>
+    </div>
+  `;
+  row.addEventListener('click', () => { stopSpeech(); startFrom(i); });
+  paraList.appendChild(row);
+});
+
+// ── VOICES ─────────────────────────────────────────────────────
+const voiceSelect = document.getElementById('voice-select');
+
+function loadVoices() {
+  voices = speechSynthesis.getVoices();
+  const enV = voices.filter(v => v.lang.startsWith('en'));
+  voiceSelect.innerHTML = '';
+  enV.forEach((v, i) => {
+    const o = document.createElement('option');
+    o.value = i;
+    o.textContent = `${v.name} (${v.lang})`;
+    voiceSelect.appendChild(o);
+  });
+  const preferred = ['david', 'male', 'daniel', 'james', 'google uk english male', 'microsoft david'];
+  let best = enV.findIndex(v => preferred.some(p => v.name.toLowerCase().includes(p)));
+  if (best === -1) best = 0;
+  voiceSelect.selectedIndex = best;
+}
+speechSynthesis.addEventListener('voiceschanged', loadVoices);
+loadVoices();
+
+// ── SPEED ──────────────────────────────────────────────────────
+const speedSlider = document.getElementById('speed-slider');
+const speedVal    = document.getElementById('speed-val');
+speedSlider.addEventListener('input', () => {
+  speedVal.textContent = parseFloat(speedSlider.value).toFixed(1) + '×';
+});
+
+// ── BUTTONS ────────────────────────────────────────────────────
+document.getElementById('btn-play').addEventListener('click', () => {
+  if (isPlaying) { pauseResume(); }
+  else { startFrom(currentIndex < 0 ? 0 : currentIndex); }
+});
+document.getElementById('btn-stop').addEventListener('click', () => { stopSpeech(); setActiveRow(-1); curEl.textContent = 0; fillEl.style.width = '0%'; });
+document.getElementById('btn-prev').addEventListener('click', () => { const p = Math.max(0, (currentIndex < 0 ? 0 : currentIndex) - 1); stopSpeech(); startFrom(p); });
+document.getElementById('btn-next').addEventListener('click', () => { const n = Math.min(PAIRS.length - 1, (currentIndex < 0 ? 0 : currentIndex) + 1); stopSpeech(); startFrom(n); });
+
+// ── KEYBOARD ───────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space')      { e.preventDefault(); document.getElementById('btn-play').click(); }
+  if (e.code === 'ArrowRight') document.getElementById('btn-next').click();
+  if (e.code === 'ArrowLeft')  document.getElementById('btn-prev').click();
+  if (e.code === 'Escape')     document.getElementById('btn-stop').click();
+});
+
+// ── CORE ───────────────────────────────────────────────────────
+function startFrom(index) {
+  if (index < 0 || index >= PAIRS.length) return;
+  currentIndex = index;
+  setActiveRow(index);
+  speak(PAIRS[index].en, () => {
+    if (currentIndex + 1 < PAIRS.length) { startFrom(currentIndex + 1); }
+    else { isPlaying = false; setActiveRow(-1); updatePlayBtn(); curEl.textContent = 0; fillEl.style.width = '0%'; }
+  });
+}
+
+function speak(text, onEnd) {
+  speechSynthesis.cancel();
+  utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate  = parseFloat(speedSlider.value);
+  utterance.pitch = 0.95;
+  utterance.volume = 1;
+  const enV = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+  if (enV.length > 0) utterance.voice = enV[voiceSelect.selectedIndex] || enV[0];
+  utterance.onend   = () => { isPlaying = false; updatePlayBtn(); if (onEnd) onEnd(); };
+  utterance.onerror = e => { if (e.error !== 'interrupted') { isPlaying = false; updatePlayBtn(); } };
+  utterance.onstart = () => { isPlaying = true; updatePlayBtn(); };
+  speechSynthesis.speak(utterance);
+  isPlaying = true;
+  updatePlayBtn();
+}
+
+function stopSpeech() {
+  speechSynthesis.cancel();
+  isPlaying = false;
+  utterance = null;
+  setActiveRow(-1);
+  updatePlayBtn();
+}
+
+function pauseResume() {
+  if (speechSynthesis.speaking && !speechSynthesis.paused) { speechSynthesis.pause(); isPlaying = false; }
+  else if (speechSynthesis.paused) { speechSynthesis.resume(); isPlaying = true; }
+  updatePlayBtn();
+}
+
+function setActiveRow(index) {
+  currentIndex = index;
+  document.querySelectorAll('.para-row').forEach((el, i) => {
+    el.classList.remove('active', 'speaking');
+    if (i === index) {
+      el.classList.add('speaking');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+  if (index >= 0) {
+    curEl.textContent = index + 1;
+    fillEl.style.width = ((index + 1) / PAIRS.length * 100).toFixed(1) + '%';
+  }
+}
+
+function updatePlayBtn() {
+  const btn = document.getElementById('btn-play');
+  if (isPlaying) { btn.textContent = '⏸ Pause'; btn.style.background = 'var(--amber)'; btn.style.color = '#000'; }
+  else           { btn.textContent = '▶ Play';  btn.style.background = 'var(--blue)';  btn.style.color = '#000'; }
+}
+</script>
+</body>
+</html>
